@@ -44,6 +44,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Function to open modal for a specific room
     async function openRoomReservation(roomNumber) {
+        // Auth Guard for reservation
+        const user = await window.getCurrentUser();
+        if (!user) {
+            alert('You must be logged in to make a reservation.');
+            window.location.href = window.location.origin + '/public/auth.html';
+            return;
+        }
+
         const roomId = `${roomType}-${roomNumber}`;
 
         // Check if room is occupied BEFORE opening modal

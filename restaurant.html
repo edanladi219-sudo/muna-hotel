@@ -114,18 +114,18 @@
     <!-- Supabase Integration -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="public/js/supabase-config.js"></script>
+    <script src="public/js/auth-guard.js"></script>
     <script>
         function toggleMobileMenu() {
             document.querySelector('header section').classList.toggle('active');
         }
 
         document.addEventListener('DOMContentLoaded', async function() {
-            const user = await window.getCurrentUser();
-            if (!user) {
-                window.location.href = 'public/auth.html';
-                return;
-            }
+            // Auth Guard: This will handle redirection if not logged in.
+            const isAuthenticated = await protectRoute();
+            if (!isAuthenticated) return; // Stop execution if redirected
 
+            // If we are here, user is authenticated.
             const profile = await window.getUserProfile();
             const adminLink = document.getElementById('admin-link');
             
@@ -134,10 +134,7 @@
                 adminLink.href = profile.role === 'hotel_admin' ? 'admin/hotel/index.html' : 'admin/restaurant/index.html';
             }
 
-            document.getElementById('logout-btn').addEventListener('click', async function() {
-                await window.signOut();
-                window.location.href = 'public/auth.html';
-            });
+            document.getElementById('logout-btn').addEventListener('click', logoutUser);
         });
     </script>
 </body>

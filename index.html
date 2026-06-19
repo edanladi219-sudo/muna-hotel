@@ -263,23 +263,19 @@
         document.addEventListener('DOMContentLoaded', async function() {
             // Set current year in footer
             document.getElementById('year').textContent = new Date().getFullYear();
+            
+            // Auth Guard: This will handle redirection if not logged in.
+            const isAuthenticated = await protectRoute();
+            if (!isAuthenticated) return; // Stop execution if redirected
 
-            // Ensure Supabase is fully initialized
-            await window.ensureSupabaseReady();
-
-            // Check Supabase Auth
+            // If we are here, user is authenticated.
             const user = await window.getCurrentUser();
-            if (!user) {
-                window.location.href = 'public/auth.html';
-                return;
-            }
-
             const profile = await window.getUserProfile();
             window.userProfile = profile;
+
             if (user && !profile) {
                 console.warn('⚠️ User is authenticated but no profile found in public.users. Check your SQL triggers and RLS policies.');
             }
-            
             console.log('👤 Current Profile:', profile);
             
             // 1. Welcome message
@@ -351,10 +347,7 @@
             }
 
             // 4. Logout functionality
-            document.getElementById('logout-btn').addEventListener('click', async function() {
-                await window.signOut();
-                window.location.href = 'public/auth.html';
-            });
+            document.getElementById('logout-btn').addEventListener('click', logoutUser);
         });
 
         function toggleFeedbackModal(show) {
